@@ -2139,3 +2139,19 @@ dialog.enquiry-dialog::backdrop {
     outline: none;
     border-color: var(--primary-color);
 }
+
+.form-error-msg {
+    color: #c62828;
+    background: #ffebee;
+    border-left: 3px solid #c62828;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 14px;
+    display: none;
+}
+
+.form-error-msg.is-visible {
+    display: block;
+}

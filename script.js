@@ -160,7 +160,10 @@ function validateEmail(email) {
 
 function validatePhone(phone) {
     const sanitized = sanitizeInput(phone);
-    const cleaned = sanitized.replace(/[\s\-()]/g, '');
+    let cleaned = sanitized.replace(/[\s\-()]/g, '');
+    if (cleaned.startsWith('+91')) cleaned = cleaned.slice(3);
+    else if (cleaned.length === 12 && cleaned.startsWith('91')) cleaned = cleaned.slice(2);
+    else if (cleaned.length === 11 && cleaned.startsWith('0')) cleaned = cleaned.slice(1);
     if (!/^[6-9]\d{9}$/.test(cleaned)) {
         return { valid: false, message: 'Please enter a valid 10-digit Indian phone number' };
     }
@@ -197,16 +200,48 @@ function showToast(message, isError = false) {
         text-align: center;
     `;
     toast.textContent = (isError ? '✗ ' : '✓ ') + message;
-    document.body.appendChild(toast);
+    const host = document.querySelector('dialog[open]') || document.body;
+    host.appendChild(toast);
     setTimeout(() => toast.remove(), isError ? 4000 : 5000);
 }
 
 function bindEnquiryForm(formEl, onSuccessCallback) {
     if (!formEl) return;
+    formEl.setAttribute('novalidate', '');
     const submitButton = formEl.querySelector('button[type="submit"]');
+
+    const errorBox = document.createElement('p');
+    errorBox.className = 'form-error-msg';
+    errorBox.setAttribute('role', 'alert');
+    errorBox.setAttribute('aria-live', 'polite');
+    formEl.insertBefore(errorBox, submitButton);
+
+    const setFieldError = (field, msg) => {
+        errorBox.textContent = msg;
+        errorBox.classList.add('is-visible');
+        if (field) {
+            field.style.borderColor = '#c62828';
+            field.focus();
+        }
+        showToast(msg, true);
+    };
+
+    const clearErrors = () => {
+        errorBox.textContent = '';
+        errorBox.classList.remove('is-visible');
+        formEl.querySelectorAll('input, select, textarea').forEach((el) => {
+            el.style.borderColor = '';
+        });
+    };
+
+    formEl.querySelectorAll('input, select, textarea').forEach((el) => {
+        el.addEventListener('input', clearErrors);
+        el.addEventListener('change', clearErrors);
+    });
 
     formEl.addEventListener('submit', async (e) => {
         e.preventDefault();
+        clearErrors();
 
         const nameInput = formEl.querySelector('[name="name"]');
         const emailInput = formEl.querySelector('[name="email"]');
@@ -215,23 +250,23 @@ function bindEnquiryForm(formEl, onSuccessCallback) {
         const messageInput = formEl.querySelector('[name="message"]');
 
         const nameValidation = validateName(nameInput.value);
-        if (!nameValidation.valid) return showToast(nameValidation.message, true);
+        if (!nameValidation.valid) return setFieldError(nameInput, nameValidation.message);
 
         let emailValue = '';
         if (emailInput && emailInput.value.trim() !== '') {
             const emailValidation = validateEmail(emailInput.value);
-            if (!emailValidation.valid) return showToast(emailValidation.message, true);
+            if (!emailValidation.valid) return setFieldError(emailInput, emailValidation.message);
             emailValue = emailValidation.value;
         }
 
         const phoneValidation = validatePhone(phoneInput.value);
-        if (!phoneValidation.valid) return showToast(phoneValidation.message, true);
+        if (!phoneValidation.valid) return setFieldError(phoneInput, phoneValidation.message);
 
         const danceType = danceSelect ? danceSelect.value : '';
-        if (!danceType) return showToast('Please select a dance form', true);
+        if (!danceType) return setFieldError(danceSelect, 'Please select a dance form');
 
         const messageValidation = validateMessage(messageInput.value);
-        if (!messageValidation.valid) return showToast(messageValidation.message, true);
+        if (!messageValidation.valid) return setFieldError(messageInput, messageValidation.message);
 
         const formData = {
             name: nameValidation.value,
@@ -253,12 +288,13 @@ function bindEnquiryForm(formEl, onSuccessCallback) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData)
             });
-            showToast('Thank you! We will contact you soon.');
             formEl.reset();
+            clearErrors();
             if (onSuccessCallback) onSuccessCallback();
+            showToast('Thank you! We will contact you soon.');
         } catch (error) {
             console.error('Error submitting form:', error);
-            showToast('Something went wrong. Please try again or call us directly.', true);
+            setFieldError(null, 'Something went wrong. Please try again or call us directly.');
         } finally {
             submitButton.disabled = false;
             submitButton.textContent = originalText;
