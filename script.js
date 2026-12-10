@@ -74,26 +74,10 @@ if (sections.length > 0) {
 // Scroll-to-top button
 const scrollTopBtn = document.createElement('button');
 scrollTopBtn.type = 'button';
-scrollTopBtn.setAttribute('aria-label', 'Scroll to top');
-scrollTopBtn.innerHTML = '↑';
-scrollTopBtn.style.cssText = `
-    position: fixed;
-    bottom: 100px;
-    right: 30px;
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #D4145A 0%, #8B2F97 100%);
-    color: white;
-    border: none;
-    font-size: 1.5rem;
-    cursor: pointer;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
-    z-index: 1000;
-    box-shadow: 0 5px 20px rgba(212, 20, 90, 0.4);
-`;
+scrollTopBtn.className = 'scroll-top-btn';
+scrollTopBtn.setAttribute('aria-label', 'Back to top');
+scrollTopBtn.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
 document.body.appendChild(scrollTopBtn);
 
 scrollTopBtn.addEventListener('click', () => {
@@ -119,13 +103,7 @@ window.addEventListener(
                 heroContent.style.opacity = String(Math.max(0, 1 - scrollY / window.innerHeight));
             }
 
-            if (scrollY > 500) {
-                scrollTopBtn.style.opacity = '1';
-                scrollTopBtn.style.visibility = 'visible';
-            } else {
-                scrollTopBtn.style.opacity = '0';
-                scrollTopBtn.style.visibility = 'hidden';
-            }
+            scrollTopBtn.classList.toggle('is-visible', scrollY > 500);
 
             if (sectionOffsets.length > 0 && window.location.pathname === '/') {
                 for (const s of sectionOffsets) {
@@ -223,38 +201,41 @@ function showToast(message, isError = false) {
     setTimeout(() => toast.remove(), isError ? 4000 : 5000);
 }
 
-if (enquiryForm) {
-    const submitButton = enquiryForm.querySelector('button[type="submit"]');
-    const danceSelect = document.getElementById('dance-type');
+function bindEnquiryForm(formEl, onSuccessCallback) {
+    if (!formEl) return;
+    const submitButton = formEl.querySelector('button[type="submit"]');
 
-    // Auto-select dance form from URL query (?dance=bharatanatyam)
-    const params = new URLSearchParams(window.location.search);
-    const danceParam = params.get('dance');
-    if (danceSelect && danceParam) {
-        danceSelect.value = danceParam;
-    }
-
-    enquiryForm.addEventListener('submit', async (e) => {
+    formEl.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const nameValidation = validateName(document.getElementById('name').value);
+        const nameInput = formEl.querySelector('[name="name"]');
+        const emailInput = formEl.querySelector('[name="email"]');
+        const phoneInput = formEl.querySelector('[name="phone"]');
+        const danceSelect = formEl.querySelector('[name="dance-type"]');
+        const messageInput = formEl.querySelector('[name="message"]');
+
+        const nameValidation = validateName(nameInput.value);
         if (!nameValidation.valid) return showToast(nameValidation.message, true);
 
-        const emailValidation = validateEmail(document.getElementById('email').value);
-        if (!emailValidation.valid) return showToast(emailValidation.message, true);
+        let emailValue = '';
+        if (emailInput && emailInput.value.trim() !== '') {
+            const emailValidation = validateEmail(emailInput.value);
+            if (!emailValidation.valid) return showToast(emailValidation.message, true);
+            emailValue = emailValidation.value;
+        }
 
-        const phoneValidation = validatePhone(document.getElementById('phone').value);
+        const phoneValidation = validatePhone(phoneInput.value);
         if (!phoneValidation.valid) return showToast(phoneValidation.message, true);
 
         const danceType = danceSelect ? danceSelect.value : '';
         if (!danceType) return showToast('Please select a dance form', true);
 
-        const messageValidation = validateMessage(document.getElementById('message').value);
+        const messageValidation = validateMessage(messageInput.value);
         if (!messageValidation.valid) return showToast(messageValidation.message, true);
 
         const formData = {
             name: nameValidation.value,
-            email: emailValidation.value,
+            email: emailValue,
             phone: phoneValidation.value,
             danceType,
             message: messageValidation.value,
@@ -273,7 +254,8 @@ if (enquiryForm) {
                 body: JSON.stringify(formData)
             });
             showToast('Thank you! We will contact you soon.');
-            enquiryForm.reset();
+            formEl.reset();
+            if (onSuccessCallback) onSuccessCallback();
         } catch (error) {
             console.error('Error submitting form:', error);
             showToast('Something went wrong. Please try again or call us directly.', true);
@@ -283,6 +265,85 @@ if (enquiryForm) {
         }
     });
 }
+
+if (enquiryForm) {
+    const danceSelect = document.getElementById('dance-type');
+    const params = new URLSearchParams(window.location.search);
+    const danceParam = params.get('dance');
+    if (danceSelect && danceParam) {
+        danceSelect.value = danceParam;
+    }
+    bindEnquiryForm(enquiryForm);
+}
+
+// ========================================
+// LEAD CAPTURE POPUP MODAL AFTER PAGE LOAD
+// ========================================
+(function initLeadEnquiryPopup() {
+    if (window.location.pathname.startsWith('/contact')) return;
+    if (sessionStorage.getItem('enquiry_popup_shown') === '1') return;
+
+    const popupDialog = document.createElement('dialog');
+    popupDialog.className = 'enquiry-dialog';
+    popupDialog.setAttribute('aria-labelledby', 'popup-enquiry-title');
+    popupDialog.setAttribute('closedby', 'any');
+    popupDialog.innerHTML = `
+        <div class="enquiry-dialog-header">
+            <h2 id="popup-enquiry-title">Admissions Open — Enquire Now</h2>
+            <p>Weekend &amp; after-school dance batches at Lenin Balavadi, Vazhuthacaud.</p>
+            <button type="button" class="enquiry-dialog-close" aria-label="Close enquiry popup">✕</button>
+        </div>
+        <div class="enquiry-dialog-body">
+            <form id="popup-enquiry-form">
+                <div class="form-group">
+                    <label for="popup-name" class="sr-only">Your Name</label>
+                    <input type="text" id="popup-name" name="name" placeholder="Parent / Student Name" autocomplete="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="popup-phone" class="sr-only">Phone Number</label>
+                    <input type="tel" id="popup-phone" name="phone" placeholder="10-Digit Phone / WhatsApp" autocomplete="tel" inputmode="tel" required>
+                </div>
+                <div class="form-group">
+                    <label for="popup-dance-type" class="sr-only">Select Dance Form</label>
+                    <select id="popup-dance-type" name="dance-type" required>
+                        <option value="">Select Dance Program</option>
+                        <option value="bharatanatyam">Bharatanatyam</option>
+                        <option value="semiclassical">Semi-Classical</option>
+                        <option value="folk">Kerala Folk Dance</option>
+                        <option value="thiruvathira">Thiruvathira</option>
+                        <option value="nrithyayoga">Nrithyayoga</option>
+                        <option value="competition">Kalolsavam / Competition Coaching</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="popup-message" class="sr-only">Message</label>
+                    <textarea id="popup-message" name="message" rows="3" placeholder="Student age &amp; preferred batch (Weekend / Tue-Thu)" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Request Callback</button>
+            </form>
+        </div>
+    `;
+    document.body.appendChild(popupDialog);
+
+    const closeBtn = popupDialog.querySelector('.enquiry-dialog-close');
+    const popupForm = popupDialog.querySelector('#popup-enquiry-form');
+
+    closeBtn.addEventListener('click', () => popupDialog.close());
+    popupDialog.addEventListener('click', (e) => {
+        if (e.target === popupDialog) popupDialog.close();
+    });
+
+    bindEnquiryForm(popupForm, () => popupDialog.close());
+
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            if (!popupDialog.open && !document.querySelector('dialog[open]')) {
+                sessionStorage.setItem('enquiry_popup_shown', '1');
+                popupDialog.showModal();
+            }
+        }, 2500);
+    });
+})();
 
 // Auto-select dance form when clicking Enquire Now on homepage
 document.querySelectorAll('.class-enroll-btn').forEach((btn) => {

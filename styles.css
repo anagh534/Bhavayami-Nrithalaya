@@ -1772,19 +1772,25 @@ body {
 }
 
 .breadcrumb {
-    display: flex;
+    display: inline-flex;
     justify-content: center;
+    align-items: center;
     flex-wrap: wrap;
     gap: 8px;
     list-style: none;
     margin-bottom: 18px;
-    font-size: 0.9rem;
-    opacity: 0.9;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(6px);
+    font-size: 0.88rem;
 }
 
 .breadcrumb a {
     color: var(--secondary-color);
     text-decoration: none;
+    font-weight: 500;
 }
 
 .breadcrumb a:hover {
@@ -1994,4 +2000,142 @@ dialog.lightbox-dialog::backdrop {
     .page-hero {
         padding: 110px 0 44px;
     }
+}
+
+/* ========================================
+   BACK TO TOP BUTTON & LEAD ENQUIRY MODAL
+======================================== */
+.scroll-top-btn {
+    position: fixed;
+    bottom: 98px;
+    right: 28px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--primary-color);
+    border: 2px solid rgba(212, 20, 90, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, background 0.25s ease, color 0.25s ease;
+    z-index: 999;
+    box-shadow: 0 8px 24px rgba(74, 25, 66, 0.18);
+}
+
+.scroll-top-btn.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.scroll-top-btn:hover {
+    background: var(--gradient-primary);
+    color: var(--white);
+    border-color: transparent;
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(212, 20, 90, 0.35);
+}
+
+.scroll-top-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+@media (max-width: 768px) {
+    .scroll-top-btn {
+        bottom: 84px;
+        right: 20px;
+        width: 44px;
+        height: 44px;
+    }
+}
+
+dialog.enquiry-dialog {
+    margin: auto;
+    width: min(92vw, 480px);
+    max-height: 92vh;
+    overflow-y: auto;
+    border: none;
+    border-radius: 20px;
+    padding: 0;
+    background: var(--white);
+    color: var(--text-dark);
+    box-shadow: 0 25px 60px rgba(74, 25, 66, 0.35);
+}
+
+dialog.enquiry-dialog::backdrop {
+    background: rgba(24, 8, 22, 0.68);
+    backdrop-filter: blur(4px);
+}
+
+.enquiry-dialog-header {
+    background: var(--gradient-primary);
+    color: var(--white);
+    padding: 22px 24px 18px;
+    position: relative;
+}
+
+.enquiry-dialog-header h2 {
+    font-family: var(--font-heading);
+    font-size: 1.45rem;
+    margin-bottom: 4px;
+    padding-right: 32px;
+}
+
+.enquiry-dialog-header p {
+    font-size: 0.9rem;
+    opacity: 0.92;
+}
+
+.enquiry-dialog-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--white);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.enquiry-dialog-close:hover {
+    background: rgba(255, 255, 255, 0.35);
+}
+
+.enquiry-dialog-body {
+    padding: 22px 24px 24px;
+}
+
+.enquiry-dialog-body .form-group {
+    margin-bottom: 14px;
+}
+
+.enquiry-dialog-body input,
+.enquiry-dialog-body select,
+.enquiry-dialog-body textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #e7dce2;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+.enquiry-dialog-body input:focus,
+.enquiry-dialog-body select:focus,
+.enquiry-dialog-body textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
 }
