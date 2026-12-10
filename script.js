@@ -252,7 +252,7 @@ function bindEnquiryForm(formEl, onSuccessCallback) {
         const nameValidation = validateName(nameInput.value);
         if (!nameValidation.valid) return setFieldError(nameInput, nameValidation.message);
 
-        let emailValue = '';
+        let emailValue = 'no-email@bhavayami-nrithalaya.in';
         if (emailInput && emailInput.value.trim() !== '') {
             const emailValidation = validateEmail(emailInput.value);
             if (!emailValidation.valid) return setFieldError(emailInput, emailValidation.message);
