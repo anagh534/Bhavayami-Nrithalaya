@@ -333,16 +333,25 @@ if (enquiryForm) {
         if (e.target === popupDialog) popupDialog.close();
     });
 
+    popupDialog.addEventListener('close', () => {
+        sessionStorage.setItem('enquiry_popup_shown', '1');
+    });
+
     bindEnquiryForm(popupForm, () => popupDialog.close());
 
-    window.addEventListener('load', () => {
+    const openPopup = () => {
         setTimeout(() => {
             if (!popupDialog.open && !document.querySelector('dialog[open]')) {
-                sessionStorage.setItem('enquiry_popup_shown', '1');
                 popupDialog.showModal();
             }
-        }, 2500);
-    });
+        }, 1500);
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', openPopup, { once: true });
+    } else {
+        openPopup();
+    }
 })();
 
 // Auto-select dance form when clicking Enquire Now on homepage
