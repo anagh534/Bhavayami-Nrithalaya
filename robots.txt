@@ -1,30 +1,19 @@
-# robots.txt for Bhavayami Nrithalaya Dance Website
+# robots.txt for Bhavayami Nrithalaya Dance Academy
 
 User-agent: *
 Allow: /
-
-# Sitemap location
-Sitemap: https://www.bhavayami-nrithalaya.in/sitemap.xml
-
-# LLM-readable files
-# See https://llmstxt.org/ for specification
-# llms.txt: https://www.bhavayami-nrithalaya.in/llms.txt
-# llms-full.txt: https://www.bhavayami-nrithalaya.in/llms-full.txt
-
-# Crawl delay (optional, polite to servers)
-Crawl-delay: 1
-
-# Block specific areas if needed (uncomment if you have these directories)
-# Disallow: /admin/
-# Disallow: /private/
-# Disallow: /temp/
-
-# Allow search engines to access CSS and JavaScript
 Allow: /styles.css
 Allow: /script.js
 Allow: /assets/
 
-# Allow LLM crawlers specifically
+# Sitemap location
+Sitemap: https://www.bhavayami-nrithalaya.in/sitemap.xml
+
+# LLM-readable files (https://llmstxt.org/)
+# llms.txt: https://www.bhavayami-nrithalaya.in/llms.txt
+# llms-full.txt: https://www.bhavayami-nrithalaya.in/llms-full.txt
+
+# Allow LLM crawlers
 User-agent: GPTBot
 Allow: /
 Allow: /llms.txt
