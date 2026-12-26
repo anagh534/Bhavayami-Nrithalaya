@@ -304,11 +304,24 @@ function bindEnquiryForm(formEl, onSuccessCallback) {
 
 if (enquiryForm) {
     const danceSelect = document.getElementById('dance-type');
+    const validDances = ['bharatanatyam', 'semiclassical', 'folk', 'thiruvathira', 'nrithyayoga', 'competition'];
+    const rawHash = window.location.hash.replace(/^#/, '');
+    const hashValue = rawHash.startsWith('dance=') ? rawHash.slice(6) : rawHash;
     const params = new URLSearchParams(window.location.search);
-    const danceParam = params.get('dance');
-    if (danceSelect && danceParam) {
+    const danceParam = params.get('dance') || hashValue;
+
+    if (danceSelect && danceParam && validDances.includes(danceParam)) {
         danceSelect.value = danceParam;
     }
+
+    // Remove legacy ?dance= query param from the visible URL after reading it
+    if (params.has('dance') && window.history && window.history.replaceState) {
+        params.delete('dance');
+        const cleanQuery = params.toString();
+        const cleanUrl = window.location.pathname + (cleanQuery ? `?${cleanQuery}` : '') + (hashValue ? `#${hashValue}` : '');
+        window.history.replaceState(null, '', cleanUrl);
+    }
+
     bindEnquiryForm(enquiryForm);
 }
 

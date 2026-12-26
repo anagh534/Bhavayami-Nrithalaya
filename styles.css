@@ -2155,3 +2155,49 @@ dialog.enquiry-dialog::backdrop {
 .form-error-msg.is-visible {
     display: block;
 }
+
+/* ========================================
+   SOCIAL LINKS (INSTAGRAM)
+======================================== */
+.footer-social {
+    margin-top: 14px;
+}
+
+.footer-social-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(212, 20, 90, 0.25), rgba(139, 47, 151, 0.25));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.footer-social-link:hover,
+.footer-social-link:focus-visible {
+    background: linear-gradient(135deg, #d62976 0%, #962fbf 55%, #4f5bd5 100%);
+    border-color: transparent;
+    transform: translateY(-2px);
+}
+
+.footer-social-link svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.contact-social-link {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.contact-social-link:hover,
+.contact-social-link:focus-visible {
+    text-decoration: underline;
+}
